@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Keyboard Data Collector</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 100px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Keyboard Data Collector</h1>
+    <p>Click "Start" and type anything</p>
+
+    <button onclick="startTracking()">Start</button>
+    <button onclick="stopTracking()">Stop</button>
+    <button onclick="downloadData()">Download Data</button>
+
+    <script>
+        let tracking = false;
+        let keyData = [];
+
+        function startTracking() {
+            tracking = true;
+            alert("Tracking started! Start typing...");
+        }
+
+        function stopTracking() {
+            tracking = false;
+            alert("Tracking stopped!");
+        }
+
+        // Key press
+        document.addEventListener("keydown", (e) => {
+            if (!tracking) return;
+
+            keyData.push({
+                event: "down",
+                key: e.code,
+                time: Date.now()
+            });
+        });
+
+        // Key release
+        document.addEventListener("keyup", (e) => {
+            if (!tracking) return;
+
+            keyData.push({
+                event: "up",
+                key: e.code,
+                time: Date.now()
+            });
+        });
+
+        function downloadData() {
+            if (keyData.length === 0) {
+                alert("No data to download!");
+                return;
+            }
+
+            let blob = new Blob(
+                [JSON.stringify(keyData, null, 2)],
+                { type: "application/json" }
+            );
+
+            let a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "keyboard_data.json";
+            a.click();
+        }
+    </script>
+
+</body>
+</html>
